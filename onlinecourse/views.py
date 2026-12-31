@@ -89,6 +89,11 @@ class CourseDetailView(generic.DetailView):
     model = Course
     template_name = 'onlinecourse/course_detail_bootstrap.html'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['is_enrolled'] = check_if_enrolled(self.request.user, self.object)
+        return context
+
 
 def enroll(request, course_id):
     course = get_object_or_404(Course, pk=course_id)
@@ -115,7 +120,11 @@ def enroll(request, course_id):
 def submit(request, course_id):
     user = request.user
     course = get_object_or_404(Course, pk=course_id)
-    enrollment = Enrollment.objects.get(user=user, course=course)
+    if not user.is_authenticated:
+        return redirect('onlinecourse:login')
+    enrollment = Enrollment.objects.filter(user=user, course=course).first()
+    if enrollment is None:
+        return redirect('onlinecourse:course_details', pk=course.id)
     
     submission = Submission.objects.create(enrollment= enrollment)
     
@@ -148,7 +157,12 @@ def show_exam_result(request, course_id, submission_id):
     total_score = 0
     context = {}
     course = get_object_or_404(Course, pk=course_id)
-    submission = Submission.objects.get(id=submission_id)
+    if not request.user.is_authenticated:
+        return redirect('onlinecourse:login')
+    # Only the learner who made the submission can see its result
+    submission = get_object_or_404(
+        Submission, pk=submission_id,
+        enrollment__user=request.user, enrollment__course=course)
     choices = submission.choices.all()
     
     questions = course.question_set.all()

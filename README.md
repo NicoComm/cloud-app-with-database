@@ -30,7 +30,7 @@ flowchart LR
 
 **Recorrido de un examen**
 
-1. El usuario abre un curso y pulsa *Start Exam*. La plantilla muestra las preguntas con sus opciones.
+1. Un usuario inscrito abre el curso y pulsa *Start Exam*. La plantilla muestra las preguntas con sus opciones.
 2. Al enviar, `submit` busca su inscripción y guarda las opciones marcadas en una entrega (`Submission`).
 3. Django lo redirige a `show_exam_result`, que compara lo marcado con las opciones correctas.
 4. La página muestra la nota y, en cada pregunta, los aciertos, los errores y lo que faltó marcar.
@@ -74,7 +74,7 @@ Todas llevan el prefijo `/onlinecourse/`.
 | `<id>/` | Lecciones y examen de un curso |
 | `<id>/enroll/` | Inscribe al usuario |
 | `<id>/submit/` | Guarda las respuestas |
-| `course/<id>/submission/<id>/result/` | Muestra el resultado |
+| `course/<id>/submission/<id>/result/` | Muestra el resultado, solo a quien rindió el examen |
 
 ### Otras partes
 
@@ -102,8 +102,8 @@ La base de datos empieza vacía. Para probarlo:
 2. Crea dos preguntas de 50 puntos para ese curso, con sus opciones.
 3. Abre <http://localhost:8000/onlinecourse/>, inscríbete y rinde el examen.
 
+Para ejecutar los tests: `python manage.py test`.
+
 ## Limitaciones conocidas
 
-- El examen se muestra a cualquier usuario con sesión iniciada. Si no está inscrito en el curso, enviarlo produce un error.
-- La página de resultados no comprueba que la entrega pertenezca a quien la abre.
 - La configuración es de desarrollo (`DEBUG = True` y clave secreta en el código). No está lista para producción.

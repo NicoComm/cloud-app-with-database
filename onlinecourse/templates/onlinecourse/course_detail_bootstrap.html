@@ -51,7 +51,7 @@
                 {% endfor %}
             </div>
             <!-- Course detail template changes go here -->
-            {% if user.is_authenticated %}
+            {% if is_enrolled %}
             </br>
                 <button class="btn btn-primary btn-block" data-toggle="collapse" data-target="#exam">Start Exam</button>
                 <div id="exam" class="collapse">
@@ -76,6 +76,11 @@
                         <input class="btn btn-success btn-block" type="submit" value="Submit">
                     </form>
                 </div>
+            {% elif user.is_authenticated %}
+                <form class="mt-3" action="{% url 'onlinecourse:enroll' course.id %}" method="post">
+                    {% csrf_token %}
+                    <input class="btn btn-primary btn-block" type="submit" value="Enroll to take the exam">
+                </form>
             {% endif %} 
     </div>
 </body>
